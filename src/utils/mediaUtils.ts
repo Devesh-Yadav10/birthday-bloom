@@ -93,13 +93,16 @@ export const isRealImageUrl = (url?: string | null): boolean => {
  */
 export const isDirectVideoFile = (url?: string | null): boolean => {
     if (!url || typeof url !== "string") return false;
-    const trimmed = url.trim().toLowerCase();
-    return (
-        trimmed.endsWith(".mp4") ||
-        trimmed.endsWith(".webm") ||
-        trimmed.includes(".mp4?") ||
-        trimmed.includes(".webm?")
-    );
+    try {
+        // A base URL lets relative asset paths work without depending on window.location.
+        const parsed = new URL(url.trim(), "https://media.invalid");
+        return (
+            (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+            /\.(mp4|webm|ogg)$/i.test(parsed.pathname)
+        );
+    } catch {
+        return false;
+    }
 };
 
 /**
