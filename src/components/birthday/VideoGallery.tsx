@@ -5,13 +5,13 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { getYouTubeEmbedUrl } from "@/lib/utils";
 import { useTranslation } from "@/i18n";
 import { Film, Sparkles, Heart, Video } from "lucide-react";
-import { isValidVideoUrl } from "@/utils/mediaUtils";
+import { isDirectVideoFile, isValidVideoUrl } from "@/utils/mediaUtils";
 
 export const VideoGallery = () => {
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench } = useTranslation();
     const isMobile = useIsMobile();
-    const [failedVideos, setFailedVideos] = useState<Record<number, boolean>>({});
+    const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
     const rawVideos = config.videos || [];
     const validVideos = rawVideos.filter(isValidVideoUrl);
     const relationship = config.relationship || "partner";
@@ -75,15 +75,12 @@ export const VideoGallery = () => {
             {validVideos.length > 0 ? (
                 <div className="flex flex-col gap-12 w-full max-w-4xl mx-auto">
                     {validVideos.map((url, i) => {
-                        const isVideoFile =
-                            url.endsWith(".mp4") ||
-                            url.endsWith(".webm") ||
-                            url.includes(".mp4?");
+                        const isVideoFile = isDirectVideoFile(url);
                         const embedUrl = getYouTubeEmbedUrl(url);
 
                         return (
                             <motion.div
-                                key={i}
+                                key={`${url}-${i}`}
                                 initial={
                                     isMobile
                                         ? { opacity: 1, scale: 1, y: 0 }
@@ -102,7 +99,7 @@ export const VideoGallery = () => {
                                 }}
                                 className="relative aspect-video rounded-3xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.6)] border border-white/15 bg-black/75 group"
                             >
-                                {failedVideos[i] ? (
+                                {failedVideos[url] ? (
                                     <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-white/5 text-white/70">
                                         <Film size={28} className="text-primary/70" />
                                         <p className="text-sm font-medium">
@@ -122,7 +119,7 @@ export const VideoGallery = () => {
                                         playsInline
                                         className="w-full h-full object-contain"
                                         preload="metadata"
-                                        onError={() => setFailedVideos((prev) => ({ ...prev, [i]: true }))}
+                                        onError={() => setFailedVideos((prev) => ({ ...prev, [url]: true }))}
                                     />
                                 ) : (
                                     <iframe
